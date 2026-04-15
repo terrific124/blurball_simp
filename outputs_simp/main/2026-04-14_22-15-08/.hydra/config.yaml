@@ -1,0 +1,192 @@
+output_dir: null
+seed: 1234
+WASB_ROOT: D:/projects/blurball
+runner:
+  name: inference
+  device: cuda
+  gpus:
+  - 0
+  vis_result: false
+  vis_hm: false
+  vis_traj: false
+  model_path: null
+  eval:
+    score_threshold: 0.5
+model:
+  name: blurball
+  frames_in: 3
+  frames_out: 3
+  inp_height: 288
+  inp_width: 512
+  out_height: 288
+  out_width: 512
+  rgb_diff: false
+  out_scales:
+  - 0
+  MODEL:
+    EXTRA:
+      FINAL_CONV_KERNEL: 1
+      PRETRAINED_LAYERS:
+      - '*'
+      STEM:
+        INPLANES: 64
+        STRIDES:
+        - 1
+        - 1
+      STAGE1:
+        NUM_MODULES: 1
+        NUM_BRANCHES: 1
+        BLOCK: BOTTLENECK
+        NUM_BLOCKS:
+        - 1
+        NUM_CHANNELS:
+        - 32
+        FUSE_METHOD: SUM
+      STAGE2:
+        NUM_MODULES: 1
+        NUM_BRANCHES: 2
+        BLOCK: BASIC
+        NUM_BLOCKS:
+        - 2
+        - 2
+        NUM_CHANNELS:
+        - 16
+        - 32
+        FUSE_METHOD: SUM
+      STAGE3:
+        NUM_MODULES: 1
+        NUM_BRANCHES: 3
+        BLOCK: BASIC
+        NUM_BLOCKS:
+        - 2
+        - 2
+        - 2
+        NUM_CHANNELS:
+        - 16
+        - 32
+        - 64
+        FUSE_METHOD: SUM
+      STAGE4:
+        NUM_MODULES: 1
+        NUM_BRANCHES: 4
+        BLOCK: BASIC
+        NUM_BLOCKS:
+        - 2
+        - 2
+        - 2
+        - 2
+        NUM_CHANNELS:
+        - 16
+        - 32
+        - 64
+        - 128
+        FUSE_METHOD: SUM
+      DECONV:
+        NUM_DECONVS: 0
+        KERNEL_SIZE: []
+        NUM_BASIC_BLOCKS: 2
+    INIT_WEIGHTS: true
+dataset:
+  name: tabletennis
+  root_dir: ${WASB_ROOT}/data/online_tt_dataset/matches
+  video_dirname: rallies_videos
+  frame_dirname: frames
+  csv_dirname: csv_mid
+  train:
+    matches:
+    - '00'
+    - '01'
+    - '02'
+    - '03'
+    - '04'
+    - '05'
+    - '06'
+    - '07'
+    - '08'
+    - '09'
+    - '10'
+    - '11'
+    - '12'
+    - '13'
+    - '13'
+    - '15'
+    - '16'
+    - '17'
+    - '18'
+    - '19'
+    - '20'
+    - '21'
+    num_clip_ratio: 1.0
+  test:
+    matches:
+    - '22'
+    - '23'
+    - '24'
+    - '25'
+    num_clip_ratio: 1.0
+dataloader:
+  train: false
+  test: false
+  train_clip: true
+  test_clip: true
+  sampler:
+    name: random
+    train_batch_size: 8
+    train_shuffle_batch: true
+    train_drop_last: true
+    test_batch_size: 8
+    test_shuffle_batch: false
+    test_drop_last: false
+    inference_video_batch_size: 8
+    inference_video_shuffle_batch: false
+    inference_video_drop_last: false
+  train_num_workers: 8
+  test_num_workers: 8
+  inference_video_num_workers: 8
+  heatmap:
+    name: binary_fixed_size
+    sigmas:
+    - 2.5
+    mags:
+    - 1.0
+    min_value: 0.7
+detector:
+  name: blurball
+  model_path: blurball_best
+  step: 1
+  postprocessor:
+    name: blurball
+    score_threshold: 0.7
+    scales:
+    - 0
+    blob_det_method: concomp
+    use_hm_weight: true
+transform:
+  train:
+    color_jitter:
+      p: 0.0
+      brightness: 0.0
+      contrast: 0.0
+      saturation: 0.0
+      hue: 0.0
+    horizontal_flip:
+      p: 0.0
+    crop:
+      p: 0.0
+      max_rescale: 0.125
+  test:
+    color_jitter:
+      p: 0.0
+      brightness: 0.0
+      contrast: 0.0
+      saturation: 0.0
+      hue: 0.0
+    horizontal_flip:
+      p: 0.0
+    crop:
+      p: 0.0
+      max_rescale: 0.125
+tracker:
+  name: online_blur
+  max_disp: 300
+input_vid: D:\projects\blurball\data\online_tt_dataset\matches\00\rallies_videos\002.mp4

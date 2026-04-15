@@ -1,0 +1,4 @@
+- detector.model_path=blurball_best
+- +input_vid=D:\projects\blurball\data\online_tt_dataset\matches\00\rallies_videos\002.mp4
+- detector.step=1
+- detector.postprocessor.score_threshold=0.7
