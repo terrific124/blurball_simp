@@ -1,0 +1,9 @@
+name: inference
+device: cuda
+gpus: [0]
+vis_result: False
+vis_hm: False
+vis_traj: False
+model_path: 
+eval:
+  score_threshold: 0.5
