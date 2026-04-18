@@ -158,3 +158,19 @@ utils 下文件：
 - 当前代码默认使用 GPU（runner.device=cuda）。
 - detector.model_path 需要指向可用权重文件。
 - inference_blurball 需要传入 +input_vid。
+- ZED 实时推理脚本依赖 ZED SDK 的 Python 绑定 pyzed.sl，需要先在本机安装好 ZED SDK。
+
+## 十五、ZED 实时推理
+
+在 blurball_simp 目录下运行：
+
+```bash
+python zed_realtime_inference.py --model-path <模型权重路径> --zed-resolution HD720 --zed-fps 30 --show
+```
+
+说明：
+
+- `--model-path` 可以传单个权重文件，也可以传包含 `best_model.pth.tar` 的目录。
+- 默认只在终端打印结果；加上 `--show` 会打开 OpenCV 画面窗口。
+- 输出中的 `length` 和 `angle` 来自当前 blurball 后处理，其中 `angle` 为角度值，`length` 为热图坐标系下的模糊长度。
+- 运行前请确保安装的是 `requirements.txt` 里的依赖版本，尤其是 `numpy==2.2.6`、`opencv-python==4.13.0.92` 和 `torch==2.5.1+cu121`；这套组合与 `pyzed` 的 NumPy 2.x 要求一致。
